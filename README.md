@@ -266,32 +266,16 @@ Windows 媒体控制（SMTC）+ 系统音量      网易云音乐 CEF 渲染进�
 
 ---
 
-## 十、上传到 GitHub 时注意
+## 十、仓库里没有包含什么
 
-仓库已经带了 `.gitignore`，下面这些**不会被提交**，也请不要手动上传：
+`.gitignore` 已排除这些内容，克隆下来需要自己补：
 
-| 排除项 | 原因 |
+| 未包含 | 原因 |
 | --- | --- |
-| `android/keystore/musicremote.keystore` | 这是**签名私钥**。上传后任何人都能签出「同一个包名」的更新包；README 里写的口令 `android` 只是自用测试密钥，若要正式发布请自己重新生成一个并把口令藏好。 |
-| `tools/sdk/`、`tools/cache/` | 约 350 MB 的 Google 官方工具链与下载缓存；别人按 `tools/SDK.md` 自行下载即可。 |
-| `android/build/`、`android/dist/*.idsig`、`server/.port`、`*.log` | 构建中间产物与运行时状态，没有价值。 |
+| `android/keystore/musicremote.keystore` | **签名私钥**，不应公开。首次运行 `android\build.ps1` 会自动生成一个测试密钥（口令 `android`），只能自用尝鲜；要正式发布请自行重新生成并保管好口令。 |
+| `tools/sdk/`、`tools/cache/` | 约 350 MB 的 Google 官方构建工具与下载缓存，按 `tools/SDK.md` 自行下载即可。 |
+| `android/build/`、`android/dist/*.idsig`、`server/.port`、`*.log` | 构建中间产物与运行时状态。 |
 
-几点补充：
+已包含的 `android/dist/music-remote-1.0.0.apk` 是用测试密钥签的，可直接装到手机上试玩，但不适合长期分发。
 
-- `android/dist/music-remote-1.0.0.apk` 会一起提交，方便别人直接下载安装（用测试密钥签的，只适合自用尝鲜）。
-- 截图里的「半条命」是本机计算机名、示例地址是 `192.168.0.104`（你自己局域网的真实 IP）。不想暴露的话，换截图或把 README 里的示例改成 `192.168.1.100` 之类。
-- 建议补一个 `LICENSE`（个人项目常用 MIT）；没有许可证别人不能合法复用你的代码。
-- 建议在仓库简介里写明「与网易云音乐 / 腾讯无关，仅通过 Windows 媒体控制与本机调试端口操作」。
-
-命令示意（先安装 Git for Windows 或 GitHub Desktop）：
-
-```powershell
-cd "D:\工具\电脑音乐遥控器"
-git init
-git add .
-git status --short          # 确认里面没有 keystore / tools/sdk / *.exe
-git commit -m "电脑音乐遥控器：PC 端 + 安卓端，含网易云五种播放模式"
-git branch -M main
-git remote add origin https://github.com/<你的账号>/music-remote.git
-git push -u origin main
-```
+> 本项目与网易云音乐、腾讯等公司无关，仅通过 Windows 系统媒体控制（SMTC）和本机调试端口操作播放器，不含任何破解或绕过付费的功能。
