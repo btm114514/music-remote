@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">音乐遥控</string>
+    <string name="connect_title">连接你的电脑</string>
+    <string name="connect_hint">手机和电脑连在同一个 Wi-Fi 后，点击「自动发现」，或手动输入电脑屏幕上显示的地址。</string>
+    <string name="connect_label">电脑地址</string>
+    <string name="connect_placeholder">例如 192.168.0.104:8081</string>
+    <string name="connect_scan">自动发现</string>
+    <string name="connect_go">连接</string>
+    <string name="connect_tips">· 先在电脑上双击 start.bat 启动服务\n· 若一直找不到，请允许程序通过 Windows 防火墙\n· 电脑地址也可以直接从黑窗口里抄下来</string>
+    <string name="connect_saved">上次连接：%1$s</string>
+    <string name="connect_none">还没有设置过电脑地址</string>
+    <string name="scan_running">正在局域网里寻找电脑…</string>
+    <string name="scan_notfound">没有找到电脑，请检查 Wi-Fi 是否相同，或手动输入地址</string>
+    <string name="scan_found">找到：%1$s</string>
+    <string name="toast_bad_address">地址格式不对，示例：192.168.0.104:8081</string>
+    <string name="error_title">打不开遥控页面</string>
+    <string name="error_retry">重试</string>
+    <string name="error_switch">换台电脑</string>
+</resources>

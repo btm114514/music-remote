@@ -1,0 +1,26 @@
+# ---- 本机运行时产物 ----
+server/.port
+*.log
+*.log.err
+node_modules/
+
+# ---- 安卓构建中间产物 ----
+android/build/
+android/dist/*.idsig
+
+# ---- 签名密钥：绝不要上传 ----
+# 上传后任何人都能用它签出「同一个 App」的更新包
+android/keystore/
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+# ---- 第三方工具链（约 350 MB，可自行下载，见 tools/SDK.md）----
+tools/sdk/
+tools/cache/
+
+# ---- 系统垃圾 ----
+Thumbs.db
+desktop.ini
+.DS_Store

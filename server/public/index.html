@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>电脑音乐遥控器</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><rect x="4" y="5" width="2.8" height="14" rx="1.2"/><path d="M20 6.4v11.2a1 1 0 0 1-1.55.83l-8.7-5.6a1 1 0 0 1 0-1.66l8.7-5.6A1 1 0 0 1 20 6.4z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><rect x="17.2" y="5" width="2.8" height="14" rx="1.2"/><path d="M4 6.4v11.2a1 1 0 0 0 1.55.83l8.7-5.6a1 1 0 0 0 0-1.66l-8.7-5.6A1 1 0 0 0 4 6.4z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 4.5h4.5V9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 4.5 14 11M4 19.5h2.6c1.4 0 2.7-.65 3.55-1.75L16.4 9.3c.85-1.1 2.15-1.75 3.55-1.75" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4.5h2.6c1.4 0 2.7.65 3.55 1.75l.9 1.2M16 13.9l.4.55c.85 1.1 2.15 1.75 3.55 1.75h.55" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 19.5h4.5V15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6.5H7.5A3.5 3.5 0 0 0 4 10v1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 20.5l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17.5h12.5A3.5 3.5 0 0 0 20 14v-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6.5H7.5A3.5 3.5 0 0 0 4 10v1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 20.5l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17.5h12.5A3.5 3.5 0 0 0 20 14v-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.4 14.6V9.4l-1.5.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.4a7.6 7.6 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-vol-low" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18.5V6.2l10-2v12.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="2.8"/><circle cx="16.5" cy="16.3" r="2.8"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.6a1.8 1.8 0 0 0 .36 1.98l.07.07a2.2 2.2 0 1 1-3.11 3.11l-.07-.07a1.8 1.8 0 0 0-1.98-.36 1.8 1.8 0 0 0-1.09 1.65v.2a2.2 2.2 0 1 1-4.4 0v-.11a1.8 1.8 0 0 0-1.18-1.65 1.8 1.8 0 0 0-1.98.36l-.07.07a2.2 2.2 0 1 1-3.11-3.11l.07-.07a1.8 1.8 0 0 0 .36-1.98 1.8 1.8 0 0 0-1.65-1.09h-.2a2.2 2.2 0 1 1 0-4.4h.11a1.8 1.8 0 0 0 1.65-1.18 1.8 1.8 0 0 0-.36-1.98l-.07-.07a2.2 2.2 0 1 1 3.11-3.11l.07.07a1.8 1.8 0 0 0 1.98.36h.09a1.8 1.8 0 0 0 1.09-1.65v-.2a2.2 2.2 0 1 1 4.4 0v.11a1.8 1.8 0 0 0 1.09 1.65 1.8 1.8 0 0 0 1.98-.36l.07-.07a2.2 2.2 0 1 1 3.11 3.11l-.07.07a1.8 1.8 0 0 0-.36 1.98v.09a1.8 1.8 0 0 0 1.65 1.09h.2a2.2 2.2 0 1 1 0 4.4h-.11a1.8 1.8 0 0 0-1.65 1.09z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="connDot"></span>
+      <span class="pc-name" id="pcName">连接中…</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="settingsBtn" hidden aria-label="切换电脑">
+        <svg><use href="#i-gear"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden>
+    <span id="bannerText">与电脑的连接已断开</span>
+    <button class="banner-btn" id="retryBtn">重试</button>
+  </div>
+
+  <main class="stage">
+    <section class="artwork" id="artwork">
+      <img id="artImg" alt="专辑封面" hidden>
+      <div class="art-fallback" id="artFallback">
+        <svg><use href="#i-music"></use></svg>
+      </div>
+      <div class="art-glow"></div>
+    </section>
+
+    <section class="meta">
+      <h1 class="title" id="title">未在播放</h1>
+      <p class="artist" id="artist">在电脑上打开音乐即可开始遥控</p>
+      <div class="chips" id="chips" hidden></div>
+    </section>
+
+    <section class="progress" id="progressRow" hidden>
+      <span class="time" id="timeNow">0:00</span>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="播放进度">
+      <span class="time" id="timeTotal">0:00</span>
+    </section>
+
+    <section class="transport">
+      <button class="t-btn small" id="shuffleBtn" aria-label="随机播放">
+        <svg><use href="#i-shuffle"></use></svg>
+      </button>
+      <button class="t-btn" id="prevBtn" aria-label="上一首">
+        <svg><use href="#i-prev"></use></svg>
+      </button>
+      <button class="play-btn" id="playBtn" aria-label="播放/暂停">
+        <svg id="playIcon"><use href="#i-play"></use></svg>
+      </button>
+      <button class="t-btn" id="nextBtn" aria-label="下一首">
+        <svg><use href="#i-next"></use></svg>
+      </button>
+      <button class="t-btn small" id="repeatBtn" aria-label="循环模式">
+        <svg><use href="#i-repeat"></use></svg>
+      </button>
+    </section>
+
+    <section class="modes" id="modeRow" hidden>
+      <div class="modes-head">
+        <span class="modes-label">播放模式</span>
+        <span class="modes-hint" id="modeHint"></span>
+      </div>
+      <div class="mode-chips" id="modeChips"></div>
+    </section>
+
+    <section class="volume">
+      <button class="vol-btn" id="muteBtn" aria-label="静音">
+        <svg id="volIcon"><use href="#i-vol"></use></svg>
+      </button>
+      <input type="range" id="volume" min="0" max="100" value="50" step="1" aria-label="音量">
+      <span class="vol-num" id="volNum">50%</span>
+    </section>
+
+    <section class="empty" id="emptyState" hidden>
+      <p class="empty-title">电脑上还没有正在播放的音乐</p>
+      <ul class="empty-list">
+        <li>在电脑上打开网易云音乐、QQ 音乐、Spotify 或网页播放器</li>
+        <li>开始播放任意一首歌，这里会自动出现曲目信息</li>
+        <li>确认电脑端程序仍在运行（黑窗口不要关闭）</li>
+      </ul>
+      <button class="ghost-btn" id="refreshBtn">
+        <svg><use href="#i-refresh"></use></svg>
+        刷新一下
+      </button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="appChip">电脑音乐遥控器</span>
+    <span class="footer-dim" id="footerHint">同一 Wi-Fi · 无需数据线</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
