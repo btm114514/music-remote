@@ -26,7 +26,7 @@
 | --- | --- |
 | ![正在播放](docs/now-playing.png) | ![空状态](docs/empty-state.png) |
 
-| 播放模式（网易云） | 需要先启用时 |
+| 播放模式（网易云） | 未启用调试端口时（点任意模式即启用） |
 | --- | --- |
 | ![播放模式](docs/play-modes.png) | ![未启用](docs/play-modes-off.png) |
 
