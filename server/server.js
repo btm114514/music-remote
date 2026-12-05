@@ -492,10 +492,18 @@ function readBody(req, limit = 64 * 1024) {
 }
 
 function serveStatic(req, res, pathname) {
-  let rel = decodeURIComponent(pathname);
+  let rel;
+  try {
+    rel = decodeURIComponent(pathname);
+  } catch (e) {
+    res.writeHead(400);
+    res.end('bad request');
+    return;
+  }
   if (rel === '/' || rel === '') rel = '/index.html';
   const filePath = path.join(PUBLIC_DIR, path.normalize(rel).replace(/^(\.\.[/\\])+/, ''));
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  const inside = path.relative(PUBLIC_DIR, filePath);
+  if (inside.startsWith('..') || path.isAbsolute(inside)) {
     res.writeHead(403);
     res.end('forbidden');
     return;

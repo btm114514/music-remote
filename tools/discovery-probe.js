@@ -28,5 +28,5 @@ function probe(target, name) {
 (async () => {
   await probe('127.0.0.1', 'loopback');
   await probe('255.255.255.255', 'broadcast');
-  await probe('192.168.0.255', 'subnet-bcast');
+  await probe('192.168.1.255', 'subnet-bcast');
 })();
