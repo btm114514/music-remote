@@ -1,4 +1,4 @@
-# 电脑音乐遥控器（PC 端 + 安卓端）
+# 手机连接电脑切换音乐遥控器（PC 端 + 安卓端）
 
 在同一个 Wi-Fi 下，用手机远程控制电脑上正在播放的音乐：播放 / 暂停、上一首 / 下一首、随机、循环、音量、静音，还能在多个播放器之间切换。
 
@@ -14,7 +14,7 @@
 - 手机端：浏览器打开该地址（或安装 `music-remote-1.0.0.apk`），即刻出现遥控界面
 - 支持电脑上**任何接入 Windows 媒体控制（SMTC）的播放器**：网易云音乐、QQ 音乐、酷狗、Spotify、Groove、PotPlayer、Chrome / Edge 里的网页音乐等
 
-**安卓安装包**：[下载 music-remote-1.0.0.apk](https://github.com/btm114514/music-remote/releases/download/v1.0.0/music-remote-1.0.0.apk)（61 KB）· 全部版本见 [Releases](https://github.com/btm114514/music-remote/releases)
+**安卓安装包**：[下载 music-remote-1.0.0.apk](https://github.com/btm114514/phone-to-pc-music-remote/releases/download/v1.0.0/music-remote-1.0.0.apk)（61 KB）· 全部版本见 [Releases](https://github.com/btm114514/phone-to-pc-music-remote/releases)
 
 > 整个目录可以随意搬走，放在含中文的路径下也能正常构建 APK（构建脚本会自动换到英文临时目录）。
 
