@@ -14,6 +14,8 @@
 - 手机端：浏览器打开该地址（或安装 `music-remote-1.0.0.apk`），即刻出现遥控界面
 - 支持电脑上**任何接入 Windows 媒体控制（SMTC）的播放器**：网易云音乐、QQ 音乐、酷狗、Spotify、Groove、PotPlayer、Chrome / Edge 里的网页音乐等
 
+**安卓安装包**：[下载 music-remote-1.0.0.apk](https://github.com/btm114514/music-remote/releases/download/v1.0.0/music-remote-1.0.0.apk)（61 KB）· 全部版本见 [Releases](https://github.com/btm114514/music-remote/releases)
+
 > 整个目录可以随意搬走，放在含中文的路径下也能正常构建 APK（构建脚本会自动换到英文临时目录）。
 
 界面包含：封面、歌名、歌手、播放进度（播放器支持时）、播放控制、音量滑杆、静音、以及底部可点击的应用切换条；控制网易云音乐时还会多出一行**播放模式**。
