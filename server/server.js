@@ -332,6 +332,7 @@ async function getStatus(force, sessionId) {
 /* ------------------------------------------------------------------ */
 
 let neAvailCache = { at: 0, value: false };
+let neGood = { at: 0, mode: '', modeTitle: '' };
 
 function withTimeout(promise, ms) {
   return Promise.race([
@@ -342,7 +343,12 @@ function withTimeout(promise, ms) {
 
 async function neteaseAvailable() {
   if (Date.now() - neAvailCache.at < 4000) return neAvailCache.value;
-  const value = await netease.isAvailable();
+  let value = await netease.isAvailable();
+  /* 客户端忙的时候 /json/list 偶尔会慢一拍，再确认一次免得界面按钮闪没 */
+  if (!value) {
+    await new Promise((r) => setTimeout(r, 260));
+    value = await netease.isAvailable();
+  }
   neAvailCache = { at: Date.now(), value };
   return value;
 }
@@ -366,7 +372,7 @@ async function attachNetease(data) {
   try {
     const [mode, progress] = await withTimeout(
       Promise.all([netease.getMode(), netease.getProgress()]),
-      1800
+      4000
     );
     const ne = {
       supported: true,
@@ -386,11 +392,25 @@ async function attachNetease(data) {
         data.seekSource = 'netease';
       }
     }
+    if (mode.mode) neGood = { at: Date.now(), mode: mode.mode, modeTitle: mode.title || '' };
     data.netease = ne;
   } catch (err) {
-    netease.dropChannel();
-    neteaseAvailableReset();
-    data.netease = { supported: true, available: false, reason: 'CDP_ERROR', modes: netease.MODES };
+    /* 刚成功读到过就当成瞬时抖动：保留按钮和上次的模式，别让界面「没有切换按键」 */
+    if (neGood.mode && Date.now() - neGood.at < 60000) {
+      data.netease = {
+        supported: true,
+        available: true,
+        transient: true,
+        reason: 'CDP_BUSY',
+        mode: neGood.mode,
+        modeTitle: neGood.modeTitle,
+        modes: netease.MODES,
+      };
+    } else {
+      netease.dropChannel();
+      neteaseAvailableReset();
+      data.netease = { supported: true, available: false, reason: 'CDP_ERROR', modes: netease.MODES };
+    }
   }
   return data;
 }

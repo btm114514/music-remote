@@ -239,64 +239,64 @@
     order: '顺序',
   };
 
+  let neState = { available: false, mode: '' };
+
+  function buildModeChips(current, enabled) {
+    els.modeChips.innerHTML = '';
+    const order = ['heartbeat', 'loop', 'singleloop', 'shuffle', 'order'];
+    order.forEach((key) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-chip' + (key === current ? ' on' : '') + (enabled ? '' : ' off');
+      btn.dataset.mode = key;
+      btn.textContent = MODE_LABELS[key] || key;
+      btn.setAttribute('aria-pressed', key === current ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        if (neState.available && btn.classList.contains('on')) return;
+        buzz(10);
+        if (neState.available) setNeteaseMode(key, btn);
+        else activateNetease(key, btn);
+      });
+      els.modeChips.appendChild(btn);
+    });
+  }
+
   function renderNeteaseModes(data) {
     if (!els.modeRow) return;
     const ne = (data && data.netease) || null;
     if (!data || !data.hasSession || !ne || !ne.supported) {
       els.modeRow.hidden = true;
       els.modeChips.innerHTML = '';
+      els.modeChips.dataset.mode = '';
+      neState = { available: false, mode: '' };
       return;
     }
     els.modeRow.hidden = false;
 
-    if (!ne.available) {
-      const off = ne.reason === 'CDP_OFF' || ne.reason === 'CDP_ERROR';
-      els.modeHint.textContent = off ? '需要重启网易云才能切换' : '当前不可用';
-      els.modeChips.dataset.mode = '';
-      els.modeChips.innerHTML = '';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'mode-chip';
-      btn.textContent = off ? '启用播放模式控制' : '重试';
-      btn.style.flex = '1 1 100%';
-      btn.addEventListener('click', () => {
-        buzz(10);
-        if (off) activateNetease(btn);
-        else poll(true);
-      });
-      els.modeChips.appendChild(btn);
-      return;
+    /* 无论 CDP 开没开都把 5 个模式摆出来：不可用时点一下会自动启用再切过去 */
+    const mode = ne.mode || '';
+    const key = mode + '|' + (ne.available ? '1' : '0');
+    neState = { available: !!ne.available, mode: mode };
+    if (els.modeChips.dataset.mode !== key) {
+      els.modeChips.dataset.mode = key;
+      buildModeChips(mode, !!ne.available);
     }
 
-    const current = ne.mode || '';
-    if (els.modeChips.dataset.mode === current) {
+    if (!ne.available) {
+      els.modeHint.textContent =
+        ne.reason === 'CDP_OFF' ? '点任意模式即可启用（会重启网易云）' : '暂时连不上，点模式重试';
+    } else if (ne.transient) {
+      els.modeHint.textContent = (ne.modeTitle || '') + ' · 同步中…';
+    } else {
       els.modeHint.textContent = ne.modeTitle || '';
-      return;
     }
-    els.modeChips.dataset.mode = current;
-    els.modeHint.textContent = ne.modeTitle || '';
-    els.modeChips.innerHTML = '';
-    const order = ['heartbeat', 'loop', 'singleloop', 'shuffle', 'order'];
-    order.forEach((key) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'mode-chip' + (key === current ? ' on' : '');
-      btn.dataset.mode = key;
-      btn.textContent = MODE_LABELS[key] || key;
-      btn.setAttribute('aria-pressed', key === current ? 'true' : 'false');
-      btn.addEventListener('click', () => {
-        if (btn.classList.contains('on')) return;
-        buzz(10);
-        setNeteaseMode(key, btn);
-      });
-      els.modeChips.appendChild(btn);
-    });
   }
 
   async function setNeteaseMode(mode, btn) {
     btn.classList.add('pending');
     els.modeChips.querySelectorAll('.mode-chip').forEach((b) => {
       b.classList.toggle('on', b === btn);
+      b.classList.remove('off');
     });
     try {
       const body = await api('/api/netease/mode', {
@@ -306,7 +306,8 @@
       });
       if (!body || !body.ok) throw new Error((body && body.code) || 'MODE_FAILED');
       els.modeHint.textContent = (body.data && body.data.title) || MODE_LABELS[mode] || '';
-      els.modeChips.dataset.mode = mode;
+      els.modeChips.dataset.mode = mode + '|1';
+      neState = { available: true, mode: mode };
       toast('已切换到' + (MODE_LABELS[mode] || mode));
     } catch (err) {
       toast('切换失败：' + (err.message || '未知错误'));
@@ -317,37 +318,44 @@
     }
   }
 
-  async function activateNetease(btn) {
-    btn.classList.add('pending');
-    btn.textContent = '正在重启网易云…';
+  async function activateNetease(modeKey, btn) {
+    const all = () => Array.prototype.slice.call(els.modeChips.querySelectorAll('.mode-chip'));
+    all().forEach((b) => b.classList.add('pending'));
+    els.modeHint.textContent = '正在重启网易云…';
     try {
       const body = await api('/api/netease/activation', { method: 'POST' });
       if (!body || !body.ok) throw new Error((body && (body.data && body.data.error)) || 'ACTIVATION_FAILED');
       toast('已重启网易云，稍等几秒');
-      btn.textContent = '等待网易云就绪…';
-      /* 客户端启动后页面要再加载一次，状态可能先报不可用，这里多试几次 */
-      for (let i = 0; i < 6; i++) {
+      els.modeHint.textContent = '等待网易云就绪…';
+      /* 客户端重启后页面要重新加载，状态会先报不可用，这里多试几次 */
+      let ready = false;
+      for (let i = 0; i < 8; i++) {
         await new Promise((r) => setTimeout(r, 2500));
-        let st = null;
         try {
           const res = await api('/api/status?force=1');
-          st = res && res.data;
+          const st = res && res.data;
+          if (st && st.netease && st.netease.available) { ready = true; break; }
         } catch (err) {
-          st = null;
-        }
-        if (st && st.netease && st.netease.available) {
-          toast('播放模式已就绪');
-          poll(true);
-          return;
+          /* 继续等 */
         }
       }
-      toast('网易云还没就绪，稍后下拉刷新试试');
-      btn.classList.remove('pending');
-      btn.textContent = '启用播放模式控制';
+      if (!ready) {
+        toast('网易云还没就绪，稍后下拉刷新试试');
+        els.modeChips.dataset.mode = '';
+        return;
+      }
+      toast('播放模式已就绪');
+      const target = modeKey ? all().find((b) => b.dataset.mode === modeKey) : null;
+      if (modeKey && (target || btn)) {
+        await setNeteaseMode(modeKey, target || btn);
+      } else {
+        poll(true);
+      }
     } catch (err) {
       toast('启用失败：' + (err.message || '未知错误'));
-      btn.classList.remove('pending');
-      btn.textContent = '启用播放模式控制';
+      els.modeChips.dataset.mode = '';
+    } finally {
+      all().forEach((b) => b.classList.remove('pending'));
     }
   }
 

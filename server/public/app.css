@@ -514,6 +514,10 @@ input[type="range"]::-moz-range-thumb {
   cursor: default;
 }
 
+.mode-chip.off {
+  opacity: 0.5;
+}
+
 .mode-chip.pending {
   opacity: 0.65;
 }
